@@ -58,19 +58,19 @@
                 <label for="4">4</label>
                 <input type="radio" id="5" name="rating" value="5">
                 <label for="5">5</label>
-                <button id="rateBook" class="btn btn-primary mt-2">Rate</button>
+                <button th:disabled="${not #authorization.expression('hasAuthority(''RATE_BOOK'')')}" id="rateBook" class="btn btn-primary mt-2">Rate</button>
             </div>
         </form>
     </div>
     <div class="mt-2 mb-2">
-        <a th:href="@{'/buy-book/' + ${book.id}}">Buy book</a>
+        <a th:href="@{'/buy-book/' + ${book.id}}" sec:authorize="hasAuthority('BUY_BOOK')">Buy book</a>
     </div>
     <h2 id="book-comments">Book comments</h2>
     <div class="form-group" th:each="comment,iter : ${comments}">
         <b th:text="${comment.personName}"></b>
         <div class="form-control" th:id="${iter.index}" th:utext="${comment.comment}" disabled></div>
     </div>
-    <div class="form-group">
+    <div sec:authorize="hasAuthority('ADD_COMMENT')" class="form-group">
         <label for="addComment">Add comment</label>
         <textarea class="form-control" id="addComment" rows="3" placeholder="Comment..."></textarea>
         <button id="createComment" class="btn btn-primary mt-2">Create comment</button>

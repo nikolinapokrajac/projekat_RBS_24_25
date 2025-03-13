@@ -9,7 +9,7 @@
     <title>Insecure Book</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div layout:fragment="content" sec:authorize="hasAuthority('NEW_VOUCHER')">
     <h1>New voucher</h1>
     <form id="voucherForm" class="col-5" method="POST" th:action="@{/new-voucher}">
         <div class="form-group">
