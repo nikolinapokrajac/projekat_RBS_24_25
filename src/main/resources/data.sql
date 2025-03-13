@@ -63,8 +63,54 @@ values (1, 1, 'Good read.');
 
 insert into roles(id, name)
 values (1, 'ADMIN'),
-       (2, 'MANAGER');
+       (2, 'MANAGER'),
+       (3, 'BUYER');
 
 insert into user_to_roles(userId, roleId)
 values (4, 1),
-       (3, 2);
+       (3, 2),
+       (1, 3),
+       (2,3);
+
+INSERT INTO permissions(id, name)
+VALUES
+    (1, 'ADD_COMMENT'),
+    (2, 'VIEW_BOOK_LIST'),
+    (3, 'CREATE_BOOK'),
+    (4, 'VIEW_PERSONS_LIST'),
+    (5, 'VIEW_PERSON'),
+    (6, 'UPDATE_PERSON'),
+    (7, 'VIEW_MY_PROFILE'),
+    (8, 'RATE_BOOK'),
+    (9, 'BUY_BOOK'),
+    (10, 'NEW_VOUCHER');
+
+INSERT into role_to_permissions(roleId, permissionId)
+values
+    (1,1),
+    (1,2),
+    (1,3),
+    (1,4),
+    (1,5),
+    (1,6),
+    (1,7),
+    (1,8),
+    (1,9),
+    (1,10),
+    (2,1),
+    (2,2),
+    (2,3),
+    (2,4),
+    (2,6),
+    (2,7),
+    (2,9),
+    (2,10),
+    (3, 1),
+    (3, 2),
+    (3, 6),
+    (3, 7),
+    (3, 8),
+    (3, 9);
+
+
+

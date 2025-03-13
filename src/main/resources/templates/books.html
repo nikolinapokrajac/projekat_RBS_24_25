@@ -9,7 +9,7 @@
     <title>Book Search</title>
 </head>
 <body>
-<div layout:fragment="content">
+<div layout:fragment="content" sec:authorize="hasAuthority('VIEW_BOOK_LIST')">
     <h1>Books</h1>
     <div class="container">
         <div class="input-group mb-3">
@@ -43,7 +43,7 @@
             </tr>
             </tbody>
         </table>
-        <a href="/create-form">Add Book</a>
+        <a sec:authorize="hasAuthority('CREATE_BOOK')" href="/create-form">Add Book</a>
     </div>
     <template id="row-template">
         <tr>
