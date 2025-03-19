@@ -32,10 +32,10 @@ public class CommentRepository {
             statement.setInt(2, comment.getUserId());
             statement.setString(3, comment.getComment());
             statement.executeUpdate();
-            auditLogger.audit("Kreiran novi komentar za knjigu ID: " + comment.getBookId() + " od strane korisnika ID: " + comment.getUserId()); // Audit logovanje
-            LOG.info("Komentar uspešno dodat za knjigu ID: {} od korisnika ID: {}", comment.getBookId(), comment.getUserId()); // Standardno logovanje
+            auditLogger.audit("Kreiran novi komentar za knjigu ID: " + comment.getBookId() + " od strane korisnika ID: " + comment.getUserId());
+            LOG.info("Komentar uspešno dodat za knjigu ID: {} od korisnika ID: {}", comment.getBookId(), comment.getUserId());
         } catch (SQLException e) {
-            LOG.error("Greška prilikom dodavanja komentara za knjigu ID {}: {}", comment.getBookId(), e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom dodavanja komentara za knjigu ID {}: {}", comment.getBookId(), e.getMessage());
         }
     }
 
@@ -48,9 +48,9 @@ public class CommentRepository {
             while (rs.next()) {
                 commentList.add(new Comment(rs.getInt(1), rs.getInt(2), rs.getString(3)));
             }
-            LOG.info("Učitano {} komentara za knjigu ID: {}", commentList.size(), bookId); // Standardno logovanje
+            LOG.info("Učitano {} komentara za knjigu ID: {}", commentList.size(), bookId);
         } catch (SQLException e) {
-            LOG.error("Greška prilikom učitavanja komentara za knjigu ID {}: {}", bookId, e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom učitavanja komentara za knjigu ID {}: {}", bookId, e.getMessage());
         }
         return commentList;
     }

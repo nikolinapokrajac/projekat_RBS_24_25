@@ -35,9 +35,9 @@ public class PermissionRepository {
                 String name = rs.getString(2);
                 permissions.add(new Permission(id, name));
             }
-            LOG.info("Uspešno pronađene permisije za roleId: {}", roleId); // Standardno logovanje uspeha
+            LOG.info("Uspešno pronađene permisije za roleId: {}", roleId);
         } catch (SQLException e) {
-            LOG.error("Greška prilikom pronalaženja permisija za roleId {}: {}", roleId, e.getMessage()); // Logovanje greške
+            LOG.error("Greška prilikom pronalaženja permisija za roleId {}: {}", roleId, e.getMessage()); 
         }
         return permissions;
     }

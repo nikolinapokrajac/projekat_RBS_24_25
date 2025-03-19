@@ -34,10 +34,10 @@ public class BookRepository {
             while (rs.next()) {
                 Book book = createBookFromResultSet(rs);
                 bookList.add(book);
-                LOG.info("Učitana knjiga: {}", book.getName()); // Standardno logovanje
+                LOG.info("Učitana knjiga: {}", book.getName());
             }
         } catch (SQLException e) {
-            LOG.error("Greška prilikom učitavanja knjiga: {}", e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom učitavanja knjiga: {}", e.getMessage());
         }
         return bookList;
     }
@@ -54,10 +54,10 @@ public class BookRepository {
              ResultSet rs = statement.executeQuery(query)) {
             while (rs.next()) {
                 bookList.add(createBookFromResultSet(rs));
-                LOG.info("Pronađena knjiga: {}", rs.getString("name")); // Standardno logovanje
+                LOG.info("Pronađena knjiga: {}", rs.getString("name"));
             }
         } catch (SQLException e) {
-            LOG.error("Greška prilikom pretrage knjiga: {}", e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom pretrage knjiga: {}", e.getMessage());
         }
         return bookList;
     }
@@ -83,11 +83,11 @@ public class BookRepository {
                     bookTags.add(tag);
                 }
                 book.setTags(bookTags);
-                LOG.info("Knjiga sa ID {} učitana", bookId); // Standardno logovanje
+                LOG.info("Knjiga sa ID {} učitana", bookId);
                 return book;
             }
         } catch (SQLException e) {
-            LOG.error("Greška prilikom učitavanja knjige sa ID {}: {}", bookId, e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom učitavanja knjige sa ID {}: {}", bookId, e.getMessage());
         }
 
         return null;
@@ -116,14 +116,14 @@ public class BookRepository {
                         statement2.setInt(2, tag.getId());
                         statement2.executeUpdate();
                     } catch (SQLException e) {
-                        LOG.error("Greška prilikom dodavanja tagova za knjigu ID {}: {}", finalId, e.getMessage()); // Standardno logovanje greške
+                        LOG.error("Greška prilikom dodavanja tagova za knjigu ID {}: {}", finalId, e.getMessage());
                     }
                 });
-                auditLogger.audit("Kreiran novi book sa ID: " + id + " sa nazivom: " + book.getName()); // Audit logovanje
-                LOG.info("Novi book sa ID {} i nazivom '{}' uspešno kreiran.", id, book.getName()); // Standardno logovanje
+                auditLogger.audit("Kreirana nova knjiga sa ID: " + id + " sa nazivom: " + book.getName());
+                LOG.info("Nova knjiga sa ID {} i nazivom '{}' uspešno kreirana.", id, book.getName());
             }
         } catch (SQLException e) {
-            LOG.error("Greška prilikom kreiranja knjige: {}", e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom kreiranja knjige: {}", e.getMessage());
         }
         return id;
     }

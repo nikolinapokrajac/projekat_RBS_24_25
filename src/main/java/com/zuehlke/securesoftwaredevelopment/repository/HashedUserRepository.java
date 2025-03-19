@@ -30,11 +30,11 @@ public class HashedUserRepository {
                 String passwordHash = rs.getString(1);
                 String salt = rs.getString(2);
                 String totpKey = rs.getString(3);
-                LOG.info("Uspešno pronađen korisnik sa korisničkim imenom: {}", username); // Standardno logovanje
+                LOG.info("Uspešno pronađen korisnik sa korisničkim imenom: {}", username);
                 return new HashedUser(username, passwordHash, salt, totpKey);
             }
         } catch (SQLException e) {
-            LOG.error("Greška prilikom pronalaženja korisnika sa korisničkim imenom {}: {}", username, e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom pronalaženja korisnika sa korisničkim imenom {}: {}", username, e.getMessage());
         }
         return null;
     }
@@ -46,10 +46,10 @@ public class HashedUserRepository {
             statement.setString(1, totpKey);
             statement.setString(2, username);
             statement.executeUpdate();
-            auditLogger.audit("Ažuriran TOTP ključ za korisnika: " + username); // Audit logovanje
-            LOG.info("Uspešno ažuriran TOTP ključ za korisnika: {}", username); // Standardno logovanje
+            auditLogger.audit("Ažuriran TOTP ključ za korisnika: " + username);
+            LOG.info("Uspešno ažuriran TOTP ključ za korisnika: {}", username);
         } catch (SQLException e) {
-            LOG.error("Greška prilikom ažuriranja TOTP ključa za korisnika {}: {}", username, e.getMessage()); // Standardno logovanje greške
+            LOG.error("Greška prilikom ažuriranja TOTP ključa za korisnika {}: {}", username, e.getMessage());
         }
     }
 }
