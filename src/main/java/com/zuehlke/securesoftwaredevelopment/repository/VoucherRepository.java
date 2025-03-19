@@ -54,21 +54,27 @@ public class VoucherRepository {
     }
 
     public boolean checkIfVoucherIsAssignedToUser(String voucher, int id) {
-        String query1 = "SELECT username FROM users WHERE id=" + id;
+        String query1 = "SELECT username FROM users WHERE id = ?";
 
         try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement();
-             ResultSet rs = statement.executeQuery(query1)) {
-            if (rs.next()) {
-                String username = rs.getString(1);
-                String query2 = "SELECT id FROM voucher WHERE code=? AND code LIKE '%" + username + "%'";
-                PreparedStatement preparedStatement = connection.prepareStatement(query2);
-                preparedStatement.setString(1, voucher);
-                ResultSet set = preparedStatement.executeQuery();
-                if (set.next()) {
-                    return true;
+             PreparedStatement statement = connection.prepareStatement(query1)) {
+
+            statement.setInt(1, id);
+
+            try (ResultSet rs = statement.executeQuery()) {
+                if (rs.next()) {
+                    String username = rs.getString(1);
+                    String query2 = "SELECT id FROM voucher WHERE code = ? AND code LIKE ?";
+
+                    try (PreparedStatement preparedStatement = connection.prepareStatement(query2)) {
+                        preparedStatement.setString(1, voucher);
+                        preparedStatement.setString(2, "%" + username + "%");
+
+                        try (ResultSet set = preparedStatement.executeQuery()) {
+                            return set.next();
+                        }
+                    }
                 }
-                return false;
             }
         } catch (SQLException e) {
             e.printStackTrace();
