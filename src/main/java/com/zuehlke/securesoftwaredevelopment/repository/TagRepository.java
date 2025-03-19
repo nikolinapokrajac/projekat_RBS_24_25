@@ -15,7 +15,6 @@ public class TagRepository {
 
     private static final Logger LOG = LoggerFactory.getLogger(TagRepository.class);
 
-
     private DataSource dataSource;
 
     public TagRepository(DataSource dataSource) {
@@ -31,8 +30,9 @@ public class TagRepository {
             while (rs.next()) {
                 tagList.add(new Tag(rs.getInt(1), rs.getString(2)));
             }
+            LOG.info("Uspešno učitani svi tagovi");
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom učitavanja tagova: {}", e.getMessage());
         }
         return tagList;
     }

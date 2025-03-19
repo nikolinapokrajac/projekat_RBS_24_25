@@ -42,38 +42,48 @@ public class BooksController {
     @GetMapping("/")
     public String showSearch(Model model) {
         model.addAttribute("books", bookRepository.getAll());
+        auditLogger.audit("Prikaz svih knjiga na početnoj stranici");
+        LOG.info("Prikaz svih knjiga na početnoj stranici");
         return "books";
     }
 
     @GetMapping("/create-form")
     public String CreateForm(Model model) {
         model.addAttribute("tags", tagRepository.getAll());
+        auditLogger.audit("Prikazana forma za kreiranje nove knjige");
+        LOG.info("Prikazana forma za kreiranje nove knjige");
         return "create-form";
     }
 
     @GetMapping(value = "/api/books/search", produces = "application/json")
     @ResponseBody
     public List<Book> search(@RequestParam("query") String query) throws SQLException {
-        return bookRepository.search(query);
+        List<Book> result = bookRepository.search(query);
+        auditLogger.audit("Pretraga knjiga sa upitom: " + query);
+        LOG.info("Pretraživanje knjiga za upit: {}", query);
+        return result;
     }
 
     @GetMapping("/books")
     public String showBook(@RequestParam(name = "id", required = false) String id, Model model, Authentication authentication) {
         if (id == null) {
             model.addAttribute("books", bookRepository.getAll());
+            auditLogger.audit("Prikaz svih knjiga na stranici 'books'");
+            LOG.info("Prikaz svih knjiga na stranici 'books'");
             return "books";
         }
 
         User user = (User) authentication.getPrincipal();
         List<Tag> tagList = this.tagRepository.getAll();
-
         model.addAttribute("book", bookRepository.get(Integer.parseInt(id), tagList));
         List<Comment> comments = commentRepository.getAll(id);
         List<Rating> ratings = ratingRepository.getAll(id);
         Optional<Rating> userRating = ratings.stream().filter(rating -> rating.getUserId() == user.getId()).findFirst();
+
         if (userRating.isPresent()) {
             model.addAttribute("userRating", userRating.get().getRating());
         }
+
         if (ratings.size() > 0) {
             Integer sumRating = ratings.stream().map(rating -> rating.getRating()).reduce(0, (total, rating) -> total + rating);
             Double avgRating = (double) sumRating / ratings.size();
@@ -81,13 +91,15 @@ public class BooksController {
         }
 
         List<ViewComment> commentList = new ArrayList<>();
-
         for (Comment comment : comments) {
             Person person = userRepository.get("" + comment.getUserId());
             commentList.add(new ViewComment(person.getFirstName() + " " + person.getLastName(), comment.getComment()));
         }
 
         model.addAttribute("comments", commentList);
+
+        auditLogger.audit("Prikazana knjiga sa ID: " + id);
+        LOG.info("Prikazana knjiga sa ID: {}", id);
 
         return "book";
     }
@@ -97,6 +109,9 @@ public class BooksController {
         List<Tag> tagList = this.tagRepository.getAll();
         List<Tag> tagsToInsert = newBook.getTags().stream().map(tagId -> tagList.stream().filter(tag -> tag.getId() == tagId).findFirst().get()).collect(Collectors.toList());
         Long id = bookRepository.create(newBook, tagsToInsert);
+
+        LOG.info("Nova knjiga dodana sa ID: {}", id);
+
         return "redirect:/books?id=" + id;
     }
 
@@ -116,6 +131,9 @@ public class BooksController {
         } else if (bought) {
             model.addAttribute("bought", true);
         }
+
+        auditLogger.audit("Prikazana stranica za kupovinu knjige sa ID: " + id);
+        LOG.info("Prikazana stranica za kupovinu knjige sa ID: {}", id);
 
         return "buy-book";
     }
@@ -141,7 +159,9 @@ public class BooksController {
             }
         }
 
+        auditLogger.audit("Knjiga sa ID: " + id + " kupljena sa voucherom: " + voucher);
+        LOG.info("Knjiga sa ID: {} kupljena, voucher korišten: {}", id, voucherUsed);
+
         return String.format("redirect:/buy-book/%s?bought=true%s", id, voucherUsed);
     }
-
 }

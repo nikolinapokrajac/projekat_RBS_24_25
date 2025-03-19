@@ -22,7 +22,6 @@ public class BookRepository {
     private DataSource dataSource;
 
     public BookRepository(DataSource dataSource) {
-
         this.dataSource = dataSource;
     }
 
@@ -35,9 +34,10 @@ public class BookRepository {
             while (rs.next()) {
                 Book book = createBookFromResultSet(rs);
                 bookList.add(book);
+                LOG.info("Učitana knjiga: {}", book.getName()); // Standardno logovanje
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom učitavanja knjiga: {}", e.getMessage()); // Standardno logovanje greške
         }
         return bookList;
     }
@@ -54,7 +54,10 @@ public class BookRepository {
              ResultSet rs = statement.executeQuery(query)) {
             while (rs.next()) {
                 bookList.add(createBookFromResultSet(rs));
+                LOG.info("Pronađena knjiga: {}", rs.getString("name")); // Standardno logovanje
             }
+        } catch (SQLException e) {
+            LOG.error("Greška prilikom pretrage knjiga: {}", e.getMessage()); // Standardno logovanje greške
         }
         return bookList;
     }
@@ -80,10 +83,11 @@ public class BookRepository {
                     bookTags.add(tag);
                 }
                 book.setTags(bookTags);
+                LOG.info("Knjiga sa ID {} učitana", bookId); // Standardno logovanje
                 return book;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom učitavanja knjige sa ID {}: {}", bookId, e.getMessage()); // Standardno logovanje greške
         }
 
         return null;
@@ -104,7 +108,7 @@ public class BookRepository {
             if (generatedKeys.next()) {
                 id = generatedKeys.getLong(1);
                 long finalId = id;
-                tagsToInsert.stream().forEach(tag -> {
+                tagsToInsert.forEach(tag -> {
                     String query2 = "INSERT INTO book_to_tag(bookId, tagId) VALUES (?, ?)";
                     try (PreparedStatement statement2 = connection.prepareStatement(query2);
                     ) {
@@ -112,12 +116,14 @@ public class BookRepository {
                         statement2.setInt(2, tag.getId());
                         statement2.executeUpdate();
                     } catch (SQLException e) {
-                        e.printStackTrace();
+                        LOG.error("Greška prilikom dodavanja tagova za knjigu ID {}: {}", finalId, e.getMessage()); // Standardno logovanje greške
                     }
                 });
+                auditLogger.audit("Kreiran novi book sa ID: " + id + " sa nazivom: " + book.getName()); // Audit logovanje
+                LOG.info("Novi book sa ID {} i nazivom '{}' uspešno kreiran.", id, book.getName()); // Standardno logovanje
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom kreiranja knjige: {}", e.getMessage()); // Standardno logovanje greške
         }
         return id;
     }
@@ -134,8 +140,10 @@ public class BookRepository {
             statement.executeUpdate(query2);
             statement.executeUpdate(query3);
             statement.executeUpdate(query4);
+            auditLogger.audit("Obrisan book sa ID: " + bookId); // Audit logovanje
+            LOG.info("Knjiga sa ID {} uspešno obrisana.", bookId); // Standardno logovanje
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom brisanja knjige sa ID {}: {}", bookId, e.getMessage()); // Standardno logovanje greške
         }
     }
 

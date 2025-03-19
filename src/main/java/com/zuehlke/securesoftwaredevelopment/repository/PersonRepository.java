@@ -1,7 +1,6 @@
 package com.zuehlke.securesoftwaredevelopment.repository;
 
 import com.zuehlke.securesoftwaredevelopment.config.AuditLogger;
-import com.zuehlke.securesoftwaredevelopment.config.Entity;
 import com.zuehlke.securesoftwaredevelopment.domain.Person;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,8 +32,9 @@ public class PersonRepository {
             while (rs.next()) {
                 personList.add(createPersonFromResultSet(rs));
             }
+            auditLogger.audit("Uspešno učitane sve osobe.");
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom učitavanja osoba: {}", e.getMessage());
         }
         return personList;
     }
@@ -49,6 +49,7 @@ public class PersonRepository {
             while (rs.next()) {
                 personList.add(createPersonFromResultSet(rs));
             }
+            auditLogger.audit("Uspešno izvršena pretraga sa terminom: " + searchTerm);
         }
         return personList;
     }
@@ -62,20 +63,19 @@ public class PersonRepository {
                 return createPersonFromResultSet(rs);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom učitavanja osobe sa ID {}: {}", personId, e.getMessage());
         }
-
         return null;
     }
 
     public void delete(int personId) {
         String query = "DELETE FROM persons WHERE id = " + personId;
         try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement();
-        ) {
+             Statement statement = connection.createStatement()) {
             statement.executeUpdate(query);
+            auditLogger.audit("Obrisana osoba sa ID: " + personId);
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom brisanja osobe sa ID {}: {}", personId, e.getMessage());
         }
     }
 
@@ -92,15 +92,16 @@ public class PersonRepository {
         String query = "UPDATE persons SET firstName = ?, lastName = '" + personUpdate.getLastName() + "', email = ? where id = " + personUpdate.getId();
 
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query);
-        ) {
+             PreparedStatement statement = connection.prepareStatement(query)) {
+
             String firstName = personUpdate.getFirstName() != null ? personUpdate.getFirstName() : personFromDb.getFirstName();
             String email = personUpdate.getEmail() != null ? personUpdate.getEmail() : personFromDb.getEmail();
             statement.setString(1, firstName);
             statement.setString(2, email);
             statement.executeUpdate();
+            auditLogger.audit("Ažurirana osoba sa ID: " + personUpdate.getId());
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom ažuriranja osobe sa ID {}: {}", personUpdate.getId(), e.getMessage());
         }
     }
 }

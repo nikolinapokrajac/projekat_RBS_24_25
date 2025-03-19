@@ -1,8 +1,10 @@
 package com.zuehlke.securesoftwaredevelopment.controller;
 
+
 import com.zuehlke.securesoftwaredevelopment.domain.Comment;
 import com.zuehlke.securesoftwaredevelopment.domain.User;
 import com.zuehlke.securesoftwaredevelopment.repository.CommentRepository;
+import com.zuehlke.securesoftwaredevelopment.config.AuditLogger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 @Controller
 public class CommentController {
     private static final Logger LOG = LoggerFactory.getLogger(CommentController.class);
+    private static final AuditLogger auditLogger = AuditLogger.getAuditLogger(CommentController.class);
 
     private CommentRepository commentRepository;
 
@@ -26,6 +29,10 @@ public class CommentController {
         User user = (User) authentication.getPrincipal();
         comment.setUserId(user.getId());
         commentRepository.create(comment);
+
+        auditLogger.audit("Korisnik sa ID: " + user.getId() + " je kreirao komentar: " + comment.getComment());
+
+        LOG.info("Korisnik sa ID: {} je kreirao komentar: {}", user.getId(), comment.getComment());
 
         return ResponseEntity.noContent().build();
     }
