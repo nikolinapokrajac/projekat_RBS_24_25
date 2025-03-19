@@ -3,8 +3,6 @@ package com.zuehlke.securesoftwaredevelopment.controller;
 import com.zuehlke.securesoftwaredevelopment.config.AuditLogger;
 import com.zuehlke.securesoftwaredevelopment.domain.User;
 import com.zuehlke.securesoftwaredevelopment.domain.Voucher;
-import com.zuehlke.securesoftwaredevelopment.repository.PersonRepository;
-import com.zuehlke.securesoftwaredevelopment.repository.RatingRepository;
 import com.zuehlke.securesoftwaredevelopment.repository.VoucherRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,8 +42,8 @@ public class VoucherController {
         if (authentication != null && authentication.isAuthenticated()) {
             User user = (User) authentication.getPrincipal();
             voucherRepository.create(user.getId(), code, value);
+            auditLogger.audit("Kreiran novi voucher sa kodom: " + code + " i vrednošću: " + value + " od strane korisnika sa ID: " + user.getId());
         }
         return "redirect:/new-voucher";
     }
-
 }

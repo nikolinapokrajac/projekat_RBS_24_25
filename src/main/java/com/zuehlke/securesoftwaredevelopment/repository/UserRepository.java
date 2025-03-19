@@ -28,10 +28,11 @@ public class UserRepository {
                 int id = rs.getInt(1);
                 String username1 = rs.getString(2);
                 String password = rs.getString(3);
+                LOG.info("Korisnik sa korisničkim imenom {} pronađen.", username);
                 return new User(id, username1, password);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom pronalaženja korisnika sa korisničkim imenom {}: {}", username, e.getMessage());
         }
         return null;
     }
@@ -43,24 +44,24 @@ public class UserRepository {
              ResultSet rs = statement.executeQuery(query)) {
             if (rs.next()) {
                 String username = rs.getString(1);
+                LOG.info("Korisničko ime za korisnika sa ID {} je {}", id, username);
                 return username;
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom pronalaženja korisničkog imena za korisnika sa ID {}: {}", id, e.getMessage());
         }
         return null;
     }
 
     public void updateUsername(int id, String username) {
         String query = "UPDATE users SET username = ? WHERE id = " + id;
-
         try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(query);
-        ) {
+             PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, username);
             statement.executeUpdate();
+            LOG.info("Korisničko ime za korisnika sa ID {} uspešno ažurirano na {}", id, username);
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom ažuriranja korisničkog imena za korisnika sa ID {}: {}", id, e.getMessage());
         }
     }
 
@@ -69,9 +70,11 @@ public class UserRepository {
         try (Connection connection = dataSource.getConnection();
              Statement statement = connection.createStatement();
              ResultSet rs = statement.executeQuery(query)) {
-            return rs.next();
+            boolean valid = rs.next();
+            LOG.info("Provera kredencijala za korisnika {}: {}", username, valid ? "validni" : "nevalidni");
+            return valid;
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom provere kredencijala za korisnika {}: {}", username, e.getMessage());
         }
         return false;
     }
@@ -79,11 +82,11 @@ public class UserRepository {
     public void delete(int userId) {
         String query = "DELETE FROM users WHERE id = " + userId;
         try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement();
-        ) {
+             Statement statement = connection.createStatement()) {
             statement.executeUpdate(query);
+            LOG.info("Korisnik sa ID {} uspešno obrisan.", userId);
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error("Greška prilikom brisanja korisnika sa ID {}: {}", userId, e.getMessage());
         }
     }
 }
