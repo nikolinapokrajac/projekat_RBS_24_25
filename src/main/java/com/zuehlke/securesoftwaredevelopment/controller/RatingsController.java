@@ -27,7 +27,7 @@ public class RatingsController {
         User user = (User) authentication.getPrincipal();
         rating.setUserId(user.getId());
         ratingRepository.createOrUpdate(rating);
-        auditLogger.audit("Ocjena za knjigu sa ID: " + rating.getBookId() + " postavljena ili ažurirana od strane korisnika sa ID: " + user.getId());
+        auditLogger.audit("Ocena za knjigu sa ID: " + rating.getBookId() + " postavljena ili ažurirana od strane korisnika sa ID: " + user.getId());
         return "redirect:/books?id=" + rating.getBookId();
     }
 }
