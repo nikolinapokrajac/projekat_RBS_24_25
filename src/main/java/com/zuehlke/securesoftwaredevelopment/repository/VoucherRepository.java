@@ -30,10 +30,10 @@ public class VoucherRepository {
             statement.setString(1, code);
             statement.setString(2, String.valueOf(value));
             statement.executeUpdate();
-            auditLogger.audit("Voucher created with code: " + code + " and value: " + value);
+            auditLogger.audit("Voucher kreiran sa kodom: " + code + " i vrednošću: " + value);
         } catch (SQLException e) {
-            LOG.error("Error creating voucher with code {} and value {}: {}", code, value, e.getMessage());
-            auditLogger.audit("Failed to create voucher with code: " + code + " and value: " + value + " due to: " + e.getMessage());
+            LOG.error("Greška prilikom kreiranja vouchera sa kodom {} i vrednošću {}: {}", code, value, e.getMessage());
+            auditLogger.audit("Nije uspelo kreiranje vouchera sa kodom: " + code + " i vrednošću: " + value + " zbog: " + e.getMessage());
         }
     }
 
@@ -44,11 +44,11 @@ public class VoucherRepository {
             statement.setString(1, voucher);
             ResultSet rs = statement.executeQuery();
             boolean exists = rs.next();
-            auditLogger.audit("Checked if voucher with code " + voucher + " exists: " + exists);
+            auditLogger.audit("Provereno da li voucher sa kodom " + voucher + " postoji: " + exists);
             return exists;
         } catch (SQLException e) {
-            LOG.error("Error checking if voucher with code {} exists: {}", voucher, e.getMessage());
-            auditLogger.audit("Error checking voucher existence for code: " + voucher + " due to: " + e.getMessage());
+            LOG.error("Greška prilikom provere da li voucher sa kodom {} postoji: {}", voucher, e.getMessage());
+            auditLogger.audit("Greška prilikom provere postojanja vouchera sa kodom: " + voucher + " zbog: " + e.getMessage());
         }
         return false;
     }
@@ -65,12 +65,12 @@ public class VoucherRepository {
                 preparedStatement.setString(1, voucher);
                 ResultSet set = preparedStatement.executeQuery();
                 boolean isAssigned = set.next();
-                auditLogger.audit("Checked if voucher with code " + voucher + " is assigned to user " + username + ": " + isAssigned);
+                auditLogger.audit("Provereno da li je voucher sa kodom " + voucher + " dodeljen korisniku " + username + ": " + isAssigned);
                 return isAssigned;
             }
         } catch (SQLException e) {
-            LOG.error("Error checking if voucher with code {} is assigned to user {}: {}", voucher, id, e.getMessage());
-            auditLogger.audit("Error checking voucher assignment for code: " + voucher + " and user ID: " + id + " due to: " + e.getMessage());
+            LOG.error("Greška prilikom provere da li je voucher sa kodom {} dodeljen korisniku {}: {}", voucher, id, e.getMessage());
+            auditLogger.audit("Greška prilikom provere dodeljenosti vouchera sa kodom: " + voucher + " korisniku sa ID: " + id + " zbog: " + e.getMessage());
         }
         return false;
     }
@@ -81,10 +81,10 @@ public class VoucherRepository {
              PreparedStatement statement = connection.prepareStatement(query)) {
             statement.setString(1, voucher);
             statement.executeUpdate();
-            auditLogger.audit("Voucher with code " + voucher + " deleted.");
+            auditLogger.audit("Voucher sa kodom " + voucher + " obrisan.");
         } catch (SQLException e) {
-            LOG.error("Error deleting voucher with code {}: {}", voucher, e.getMessage());
-            auditLogger.audit("Failed to delete voucher with code: " + voucher + " due to: " + e.getMessage());
+            LOG.error("Greška prilikom brisanja vouchera sa kodom {}: {}", voucher, e.getMessage());
+            auditLogger.audit("Nije uspelo brisanje vouchera sa kodom: " + voucher + " zbog: " + e.getMessage());
         }
     }
 
@@ -97,10 +97,10 @@ public class VoucherRepository {
             while (rs.next()) {
                 vouchers.add(new Voucher(rs.getInt(1), rs.getString(2), rs.getInt(3)));
             }
-            auditLogger.audit("Fetched all vouchers.");
+            auditLogger.audit("Svi vouchers su preuzeti.");
         } catch (SQLException e) {
-            LOG.error("Error fetching all vouchers: {}", e.getMessage());
-            auditLogger.audit("Failed to fetch all vouchers due to: " + e.getMessage());
+            LOG.error("Greška prilikom preuzimanja svih vouchera: {}", e.getMessage());
+            auditLogger.audit("Nije uspelo preuzimanje svih vouchera zbog: " + e.getMessage());
         }
         return vouchers;
     }
